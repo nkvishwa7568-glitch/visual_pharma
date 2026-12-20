@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduDiagram | Explore. Understand. Learn Visually.</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-primary: #071B33;
+      --bg-secondary: #102944;
+      --bg-card-hover: #153456;
+      --bg-viewport: #041122;
+      --accent-cyan: #21B8D5;
+      --accent-cyan-hover: #199cb6;
+      --accent-glow: rgba(33, 184, 213, 0.22);
+      --text-white: #FFFFFF;
+      --text-grey: #B8C7D9;
+      --border-subtle: rgba(184, 199, 217, 0.14);
+      --border-accent: rgba(33, 184, 213, 0.45);
+      --shadow-card: 0 12px 30px rgba(3, 12, 24, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-white);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==========================================================================
+       2. HEADER & LIVE SEARCH BAR
+       ========================================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7, 27, 51, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 76px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(33, 184, 213, 0.2), rgba(16, 41, 68, 0.9));
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-white);
+      line-height: 1.1;
+    }
+
+    .brand-name span {
+      color: var(--accent-cyan);
+    }
+
+    .brand-tagline {
+      font-size: 0.72rem;
+      color: var(--text-grey);
+      letter-spacing: 0.03em;
+    }
+
+    /* Header Search */
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+      min-width: 250px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 50px;
+      padding: 0 16px;
+      transition: var(--transition);
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-box svg {
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-white);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-grey);
+      opacity: 0.75;
+    }
+
+    .search-suggestions {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: none;
+      z-index: 1200;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .search-suggestions.active {
+      display: block;
+    }
+
+    .suggestion-item {
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .suggestion-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-white);
+    }
+
+    .suggestion-badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: rgba(33, 184, 213, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(33, 184, 213, 0.3);
+    }
+
+    /* Navigation Links */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-grey);
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: var(--text-white);
+      background: var(--bg-secondary);
+    }
+
+    .nav-btn.active {
+      border-bottom: 2px solid var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       3. PAGE VIEW ROUTING & COMMON SECTION STYLES
+       ========================================================================== */
+    main {
+      flex: 1;
+      padding-bottom: 70px;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeIn 0.32s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-grey);
+      padding: 24px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb span.crumb-link {
+      color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .breadcrumb span.crumb-link:hover {
+      text-decoration: underline;
+    }
+
+    .page-header-block {
+      padding: 20px 0 36px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 36px;
+    }
+
+    .page-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      background: rgba(33, 184, 213, 0.12);
+      border: 1px solid rgba(33, 184, 213, 0.3);
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: clamp(1.85rem, 3.5vw, 2.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .page-desc {
+      color: var(--text-grey);
+      font-size: 1.05rem;
+      max-width: 780px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-cyan);
+      color: #041527;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-cyan-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(33, 184, 213, 0.35);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .btn-outline:hover {
+      background: rgba(33, 184, 213, 0.12);
+    }
+
+    /* ==========================================================================
+       4. HOME PAGE STYLES
+       ========================================================================== */
+    .hero {
+      padding: 64px 0 56px;
+      background: radial-gradient(circle at 75% 25%, rgba(33, 184, 213, 0.14), transparent 55%),
+                  linear-gradient(180deg, rgba(16, 41, 68, 0.45) 0%, var(--bg-primary) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 4.5vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .hero-title span {
+      color: var(--accent-cyan);
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-grey);
+      margin-bottom: 28px;
+      max-width: 620px;
+    }
+
+    .hero-search-container {
+      position: relative;
+      max-width: 580px;
+      margin-bottom: 18px;
+    }
+
+    .hero-search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 6px 8px 6px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-white);
+      font-size: 0.98rem;
+      padding: 10px 8px;
+      outline: none;
+    }
+
+    .hero-search-box input::placeholder {
+      color: var(--text-grey);
+    }
+
+    .quick-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-grey);
+    }
+
+    .pill-btn {
+      background: rgba(16, 41, 68, 0.9);
+      color: var(--text-grey);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 11px;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Hero 3D Preview Card */
+    .hero-visual-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-visual-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(33, 184, 213, 0.06) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(33, 184, 213, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .floating-3d {
+      animation: float3D 4.5s ease-in-out infinite;
+    }
+
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* Main Categories Section */
+    .section-block {
+      padding: 56px 0 16px;
+    }
+
+    .section-heading {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      color: var(--text-grey);
+      margin-bottom: 28px;
+    }
+
+    .main-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .main-cat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+      box-shadow: var(--shadow-card);
+    }
+
+    .main-cat-card:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+      transform: translateY(-4px);
+    }
+
+    .cat-icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: rgba(33, 184, 213, 0.14);
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      color: var(--accent-cyan);
+    }
+
+    .main-cat-card h3 {
+      font-size: 1.45rem;
+      margin-bottom: 12px;
+    }
+
+    .main-cat-card p {
+      color: var(--text-grey);
+      margin-bottom: 24px;
+      font-size: 0.98rem;
+    }
+
+    /* Why Learn Section */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .feature-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      transition: var(--transition);
+    }
+
+    .feature-box:hover {
+      border-color: var(--border-accent);
+    }
+
+    .feature-num {
+      color: var(--accent-cyan);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .feature-box h4 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .feature-box p {
+      font-size: 0.88rem;
+      color: var(--text-grey);
+    }
+
+    /* ==========================================================================
+       5. CATEGORY BOXES & MACHINE LISTING CARDS
+       ========================================================================== */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 20px;
+    }
+
+    .cat-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cat-box:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+    }
+
+    .cat-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cat-index {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: rgba(33, 184, 213, 0.14);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .cat-box h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .cat-box p {
+      font-size: 0.88rem;
+      color: var(--text-grey);
+      margin-bottom: 16px;
+    }
+
+    .cat-link-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Machine Cards Grid */
+    .machine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .machine-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      box-shadow: var(--shadow-card);
+    }
+
+    .machine-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-4px);
+    }
+
+    .machine-thumb {
+      height: 155px;
+      background: radial-gradient(circle at center, #133559 0%, #051426 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .thumb-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.7rem;
+      background: rgba(7, 27, 51, 0.85);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-accent);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .machine-body {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .machine-body h3 {
+      font-size: 1.12rem;
+      margin-bottom: 8px;
+    }
+
+    .machine-body p {
+      font-size: 0.88rem;
+      color: var(--text-grey);
+      margin-bottom: 18px;
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE 3D DIAGRAM VIEWER (MACHINE & HEART / ANATOMY)
+       ========================================================================== */
+    .diagram-workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 36px;
+    }
+
+    .viewport-card {
+      background: var(--bg-viewport);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .viewport-topbar {
+      background: var(--bg-secondary);
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .viewport-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-grey);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .viewport-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-primary);
+      color: var(--text-white);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+    }
+
+    .ctrl-btn:hover,
+    .ctrl-btn.active {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(33, 184, 213, 0.12);
+    }
+
+    .stage-area {
+      position: relative;
+      min-height: 440px;
+      display: grid;
+      place-items: center;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(33, 184, 213, 0.14), transparent 65%),
+        linear-gradient(rgba(33, 184, 213, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(33, 184, 213, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 30px 30px, 30px 30px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .stage-area:active {
+      cursor: grabbing;
+    }
+
+    .model-transform-layer {
+      transition: transform 0.25s ease-out;
+      transform-origin: center center;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Interactive Hotspot Pins */
+    .hotspot-node {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hotspot-node:hover circle.pin-ring,
+    .hotspot-node.selected circle.pin-ring {
+      r: 14;
+      fill: rgba(33, 184, 213, 0.38);
+      stroke: #FFFFFF;
+    }
+
+    .hotspot-node.selected circle.pin-core {
+      fill: #FFFFFF;
+    }
+
+    .deep-zoom-layer {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .deep-zoom-visible .deep-zoom-layer {
+      opacity: 1;
+    }
+
+    .viewport-footer-bar {
+      background: var(--bg-secondary);
+      padding: 10px 18px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-grey);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Component Inspector Panel */
+    .inspector-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+
+    .inspector-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .inspector-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .inspector-title {
+      font-size: 1.4rem;
+      margin-top: 4px;
+    }
+
+    .mini-3d-box {
+      background: var(--bg-viewport);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      height: 115px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .mini-3d-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.7rem;
+      color: var(--accent-cyan);
+    }
+
+    .spec-group {
+      margin-bottom: 14px;
+    }
+
+    .spec-group h5 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+
+    .spec-group p {
+      font-size: 0.9rem;
+      color: var(--text-grey);
+    }
+
+    /* Component Selector Chips */
+    .component-chips-section {
+      margin-bottom: 32px;
+    }
+
+    .component-chips-section h4 {
+      font-size: 0.95rem;
+      color: var(--text-grey);
+      margin-bottom: 12px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .comp-chip {
+      background: var(--bg-secondary);
+      color: var(--text-grey);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 15px;
+      border-radius: 50px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .comp-chip:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-white);
+    }
+
+    .comp-chip.active {
+      background: var(--accent-cyan);
+      color: #041527;
+      font-weight: 700;
+      border-color: var(--accent-cyan);
+    }
+
+    /* Working Principle & Applications Grid */
+    .edu-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .edu-info-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 26px;
+    }
+
+    .edu-info-card h3 {
+      font-size: 1.22rem;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+    }
+
+    .edu-info-card p,
+    .edu-info-card li {
+      color: var(--text-grey);
+      font-size: 0.94rem;
+    }
+
+    .edu-info-card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       7. ABOUT & CONTACT PAGES
+       ========================================================================== */
+    .info-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text-grey);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       8. FOOTER SECTION
+       ========================================================================== */
+    footer {
+      background: #041224;
+      border-top: 1px solid var(--border-subtle);
+      padding: 48px 0 28px;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr;
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .footer-brand p {
+      color: var(--text-grey);
+      font-size: 0.92rem;
+      margin-top: 12px;
+      max-width: 380px;
+    }
+
+    .footer-col h4 {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      color: var(--text-white);
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .footer-links li {
+      color: var(--text-grey);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .footer-links li:hover {
+      color: var(--accent-cyan);
+    }
+
+    .footer-note {
+      background: var(--bg-secondary);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 14px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--text-grey);
+    }
+
+    .footer-bottom {
+      padding-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-grey);
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE MEDIA QUERIES
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .diagram-workspace,
+      .edu-details-grid,
+      .contact-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .main-cat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        justify-content: center;
+      }
+
+      .search-wrapper {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER SECTION
+       ======================================================================== -->
+  <header>
+    <div class="container header-inner">
+      <!-- Logo -->
+      <div class="brand" onclick="navigateTo('home')">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#21B8D5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Edu<span>Diagram</span></span>
+          <span class="brand-tagline">Explore. Understand. Learn Visually.</span>
+        </div>
+      </div>
+
+      <!-- Prominent Header Search Bar -->
+      <div class="search-wrapper">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="headerSearchInput"
+            class="search-input"
+            placeholder="Search human body parts, organs, machines..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="headerSearchDropdown" class="search-suggestions"></div>
+      </div>
+
+      <!-- Navigation -->
+      <nav aria-label="Main Navigation">
+        <button class="nav-btn active" data-nav="home" onclick="navigateTo('home')">Home</button>
+        <button class="nav-btn" data-nav="about" onclick="navigateTo('about')">About</button>
+        <button class="nav-btn" data-nav="contact" onclick="navigateTo('contact')">Contact</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         PAGE 1: HOME PAGE
+         ====================================================================== -->
+    <section id="page-home" class="page-view active">
+      <!-- Hero Section -->
+      <div class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="page-tag">3D Interactive Learning Platform</span>
+            <h1 class="hero-title">Learn Visually. <span>Understand Deeply.</span></h1>
+            <p class="hero-sub">
+              Explore the human body and pharmaceutical machinery through interactive 3D diagrams.
+              Understand complex structures, discover internal components, and make learning easier.
+            </p>
+
+            <!-- Hero Search Bar -->
+            <div class="hero-search-container">
+              <div class="hero-search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#21B8D5" stroke-width="2.2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  type="text"
+                  id="heroSearchInput"
+                  placeholder="Search any topic, body part or pharmaceutical machine..."
+                  autocomplete="off"
+                />
+                <button class="btn-primary" onclick="triggerHeroSearch()">Search</button>
+              </div>
+              <div id="heroSearchDropdown" class="search-suggestions"></div>
+            </div>
+
+            <!-- Popular Topic Quick Links -->
+            <div class="quick-pills">
+              <span>Popular:</span>
+              <button class="pill-btn" onclick="openDiagram('heart')">Human Heart</button>
+              <button class="pill-btn" onclick="openDiagram('rmg')">Rapid Mixer Granulator</button>
+              <button class="pill-btn" onclick="openDiagram('compression')">Tablet Compression Machine</button>
+              <button class="pill-btn" onclick="openDiagram('lungs')">Lungs</button>
+            </div>
+          </div>
+
+          <!-- Interactive 3D Visual Card -->
+          <div class="hero-visual-card">
+            <svg class="floating-3d" width="230" height="210" viewBox="0 0 240 220" fill="none">
+              <defs>
+                <linearGradient id="cyberGrad" x1="0" y1="0" x2="240" y2="220" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#21B8D5" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#0D3B66" stop-opacity="0.4"/>
+                </linearGradient>
+              </defs>
+              <!-- Isometric 3D Wireframe Cube + Core -->
+              <polygon points="120,20 205,68 205,162 120,208 35,162 35,68" fill="url(#cyberGrad)" fill-opacity="0.18" stroke="#21B8D5" stroke-width="2"/>
+              <line x1="120" y1="20" x2="120" y2="114" stroke="#21B8D5" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line x1="205" y1="68" x2="120" y2="114" stroke="#21B8D5" stroke-width="1.5"/>
+              <line x1="35" y1="68" x2="120" y2="114" stroke="#21B8D5" stroke-width="1.5"/>
+              <line x1="120" y1="114" x2="120" y2="208" stroke="#21B8D5" stroke-width="1.5"/>
+              <circle cx="120" cy="114" r="28" fill="#071B33" stroke="#21B8D5" stroke-width="2.5"/>
+              <circle cx="120" cy="114" r="10" fill="#21B8D5"/>
+              <!-- Orbiting Labels -->
+              <circle cx="205" cy="68" r="5" fill="#FFFFFF"/>
+              <circle cx="35" cy="68" r="5" fill="#FFFFFF"/>
+              <circle cx="120" cy="20" r="5" fill="#21B8D5"/>
+            </svg>
+            <p style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600;">360° Interactive Anatomical &amp; Industrial Models</p>
+            <p style="font-size: 0.78rem; color: var(--text-grey); margin-top: 4px;">Click any node, rotate angles, and inspect internal assemblies</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Categories Section -->
+      <div class="container section-block">
+        <h2 class="section-heading">Explore Core Learning Domains</h2>
+        <p class="section-sub">Choose a discipline to inspect detailed 3D diagrams and component breakdowns.</p>
+
+        <div class="main-cat-grid">
+          <!-- Category 1: Human Body -->
+          <div class="main-cat-card">
+            <div>
+              <div class="cat-icon-wrap">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </div>
+              <h3>Human Body</h3>
+              <p>
+                Explore the human body through detailed, interactive 3D anatomical diagrams.
+                Discover different organs, body systems, bones, muscles and their internal structures.
+              </p>
+            </div>
+            <div>
+              <button class="btn-primary" onclick="navigateTo('human-body')">Explore Human Body →</button>
+            </div>
+          </div>
+
+          <!-- Category 2: Pharmaceutical Machines -->
+          <div class="main-cat-card">
+            <div>
+              <div class="cat-icon-wrap">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </div>
+              <h3>Pharmaceutical Machines</h3>
+              <p>
+                Discover the machines and equipment used in pharmaceutical manufacturing.
+                Explore their structures, components and functions through interactive 3D diagrams.
+              </p>
+            </div>
+            <div>
+              <button class="btn-primary" onclick="navigateTo('pharma-machines')">Explore Pharmaceutical Machines →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Why Learn With EduDiagram? -->
+      <div class="container section-block">
+        <h2 class="section-heading">Why Learn With EduDiagram?</h2>
+        <p class="section-sub">Engineered for medical, nursing, and pharmacy students to master spatial anatomy and industrial unit operations.</p>
+
+        <div class="features-grid">
+          <div class="feature-box">
+            <div class="feature-num">01 / VISUALIZATION</div>
+            <h4>Interactive 3D Diagrams</h4>
+            <p>Rotate, tilt, and inspect realistic 3D models from every angle instead of flat textbook sketches.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">02 / PRECISION</div>
+            <h4>Detailed Component Labelling</h4>
+            <p>Click directly on anatomical valves or machine parts to isolate their exact structural roles.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">03 / DEPTH</div>
+            <h4>Multiple Zoom Levels</h4>
+            <p>Progressive zoom unlocks cross-sectional internal views and deeper sub-component annotations.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">04 / CLARITY</div>
+            <h4>Easy-to-Understand Explanations</h4>
+            <p>Concise academic breakdowns of working principles, locations, and real-world applications.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-num">05 / CURRICULUM</div>
+            <h4>Pharmacy &amp; Anatomy Learning Resources</h4>
+            <p>Structured across 10 human body systems and complete solid &amp; liquid dosage manufacturing lines.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 2: HUMAN BODY – CATEGORY PAGE
+         ====================================================================== -->
+    <section id="page-human-body" class="page-view">
+      <div class="container">
+        <div class="breadcrumb">
+          <span class="crumb-link" onclick="navigateTo('home')">Home</span>
+          <span>/</span>
+          <span>Human Body</span>
+        </div>
+
+        <div class="page-header-block">
+          <span class="page-tag">Anatomical Atlas</span>
+          <h1 class="page-title">Explore the Human Body</h1>
+          <p class="page-desc">
+            Discover the structures and functions of the human body through detailed 3D anatomical models.
+            Select a category to explore its organs, structures and internal components.
+          </p>
+        </div>
+
+        <div id="humanBodyCategoriesGrid" class="category-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 3: PHARMACEUTICAL MACHINES – CATEGORY PAGE
+         ====================================================================== -->
+    <section id="page-pharma-machines" class="page-view">
+      <div class="container">
+        <div class="breadcrumb">
+          <span class="crumb-link" onclick="navigateTo('home')">Home</span>
+          <span>/</span>
+          <span>Pharmaceutical Machines</span>
+        </div>
+
+        <div class="page-header-block">
+          <span class="page-tag">Industrial Pharmacy &amp; Engineering</span>
+          <h1 class="page-title">Pharmaceutical Manufacturing Equipment</h1>
+          <p class="page-desc">
+            Explore the different machines and equipment used in pharmaceutical manufacturing.
+            Learn about their construction, working principles, functions and individual components through interactive 3D diagrams.
+          </p>
+        </div>
+
+        <div class="category-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+          <!-- Category Box 1 -->
+          <div class="cat-box" onclick="openMachineListing('tablet')">
+            <div>
+              <div class="cat-box-top">
+                <span class="cat-index">CATEGORY 01</span>
+                <span style="font-size: 0.8rem; color: var(--text-grey);">10 Machines</span>
+              </div>
+              <h3>Tablet Manufacturing Machines</h3>
+              <p>Complete solid oral dosage line from powder sifting, wet granulation, and compression to coating and blister packaging.</p>
+            </div>
+            <span class="cat-link-text">View All 10 Machines →</span>
+          </div>
+
+          <!-- Category Box 2 -->
+          <div class="cat-box" onclick="openMachineListing('syrup')">
+            <div>
+              <div class="cat-box-top">
+                <span class="cat-index">CATEGORY 02</span>
+                <span style="font-size: 0.8rem; color: var(--text-grey);">11 Machines</span>
+              </div>
+              <h3>Syrup Manufacturing Machines</h3>
+              <p>End-to-end liquid oral processing equipment covering purified water storage, sugar syrup vessels, filtration, filling, and labelling.</p>
+            </div>
+            <span class="cat-link-text">View All 11 Machines →</span>
+          </div>
+
+          <!-- Category Box 3 -->
+          <div class="cat-box" onclick="openMachineListing('suspension')">
+            <div>
+              <div class="cat-box-top">
+                <span class="cat-index">CATEGORY 03</span>
+                <span style="font-size: 0.8rem; color: var(--text-grey);">9 Machines</span>
+              </div>
+              <h3>Suspension Manufacturing Machines</h3>
+              <p>Specialized dispersion and particle-size reduction equipment including high-shear mixers, colloid mills, and homogenizers.</p>
+            </div>
+            <span class="cat-link-text">View All 9 Machines →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 4: MACHINE LISTING PAGE (DYNAMIC FOR TABLET / SYRUP / SUSPENSION)
+         ====================================================================== -->
+    <section id="page-machine-listing" class="page-view">
+      <div class="container">
+        <div class="breadcrumb">
+          <span class="crumb-link" onclick="navigateTo('home')">Home</span>
+          <span>/</span>
+          <span class="crumb-link" onclick="navigateTo('pharma-machines')">Pharmaceutical Machines</span>
+          <span>/</span>
+          <span id="listingBreadcrumbTitle">Category</span>
+        </div>
+
+        <div class="page-header-block">
+          <span class="page-tag">Dosage Line Equipment</span>
+          <h1 id="listingPageTitle" class="page-title">Machine Category</h1>
+          <p id="listingPageDesc" class="page-desc">Category description.</p>
+        </div>
+
+        <div id="machineCardsGrid" class="machine-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 5: INDIVIDUAL 3D DIAGRAM PAGE (MACHINE & HUMAN ANATOMY)
+         ====================================================================== -->
+    <section id="page-diagram-viewer" class="page-view">
+      <div class="container">
+        <div class="breadcrumb">
+          <span class="crumb-link" onclick="navigateTo('home')">Home</span>
+          <span>/</span>
+          <span id="diagramParentCrumb" class="crumb-link">Category</span>
+          <span>/</span>
+          <span id="diagramCurrentCrumb">3D Model</span>
+        </div>
+
+        <div class="page-header-block" style="padding-bottom: 24px; margin-bottom: 26px;">
+          <span id="diagramTag" class="page-tag">Interactive 3D Diagram</span>
+          <h1 id="diagramTitle" class="page-title">Model Title</h1>
+          <p id="diagramIntro" class="page-desc">Introduction text.</p>
+        </div>
+
+        <!-- Main Interactive 3D Workspace -->
+        <div class="diagram-workspace">
+          <!-- Left: 3D Viewport -->
+          <div class="viewport-card">
+            <div class="viewport-topbar">
+              <div class="viewport-status">
+                <span class="live-dot"></span>
+                <span id="zoomLevelReadout">Zoom: 100% (Overview Mode)</span>
+              </div>
+
+              <div class="viewport-controls">
+                <button class="ctrl-btn" onclick="adjustZoom(0.2)" title="Zoom In">+ Zoom In</button>
+                <button class="ctrl-btn" onclick="adjustZoom(-0.2)" title="Zoom Out">− Zoom Out</button>
+                <button class="ctrl-btn" onclick="rotateModel(-25)" title="Rotate Left">↺ Rotate</button>
+                <button class="ctrl-btn" onclick="rotateModel(25)" title="Rotate Right">↻ Rotate</button>
+                <button class="ctrl-btn" onclick="resetViewport()" title="Reset View">Reset</button>
+              </div>
+            </div>
+
+            <div id="stageArea" class="stage-area">
+              <div id="modelTransformLayer" class="model-transform-layer">
+                <!-- Dynamic 3D SVG Diagram injected here -->
+              </div>
+            </div>
+
+            <div class="viewport-footer-bar">
+              <span>Tip: Click any glowing hotspot node or drag horizontally to rotate in 360°.</span>
+              <span style="color: var(--accent-cyan);">Progressive Zoom ≥ 140% reveals internal labels</span>
+            </div>
+          </div>
+
+          <!-- Right: Component Inspector Panel -->
+          <aside class="inspector-card">
+            <div>
+              <div class="inspector-header">
+                <span class="inspector-label">Selected Component Inspector</span>
+                <h2 id="compName" class="inspector-title">Component Name</h2>
+              </div>
+
+              <div class="mini-3d-box">
+                <div id="compMiniSvg"></div>
+                <span class="mini-3d-tag">3D Sub-Assembly Preview</span>
+              </div>
+
+              <div class="spec-group">
+                <h5 id="spec1Label">Function</h5>
+                <p id="compFunction">Component function description.</p>
+              </div>
+
+              <div class="spec-group">
+                <h5 id="spec2Label">Working Principle / Location</h5>
+                <p id="compPrinciple">Component working principle or anatomical location.</p>
+              </div>
+
+              <div class="spec-group" style="margin-bottom: 0;">
+                <h5>Detailed Explanation</h5>
+                <p id="compExplanation">Educational explanation.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Component Quick Selector Chips -->
+        <div class="component-chips-section">
+          <h4>Interactive Components (Click to highlight &amp; inspect):</h4>
+          <div id="componentChipsWrap" class="chips-wrap"></div>
+        </div>
+
+        <!-- Working Principle & Applications Section -->
+        <div class="edu-details-grid">
+          <div class="edu-info-card">
+            <h3 id="eduBlock1Title">Working Principle</h3>
+            <p id="eduBlock1Text"></p>
+          </div>
+          <div class="edu-info-card">
+            <h3 id="eduBlock2Title">Applications</h3>
+            <ul id="eduBlock2List"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 6: ABOUT PAGE
+         ====================================================================== -->
+    <section id="page-about" class="page-view">
+      <div class="container">
+        <div class="breadcrumb">
+          <span class="crumb-link" onclick="navigateTo('home')">Home</span>
+          <span>/</span>
+          <span>About Us</span>
+        </div>
+
+        <div class="page-header-block">
+          <span class="page-tag">About EduDiagram</span>
+          <h1 class="page-title">Bridging Complex Science &amp; Visual Intuition</h1>
+          <p class="page-desc">
+            EduDiagram is a dedicated 3D interactive learning platform built to help pharmacy, medical, and life-science students visualize intricate anatomical structures and pharmaceutical manufacturing equipment.
+          </p>
+        </div>
+
+        <div class="edu-details-grid">
+          <div class="info-panel">
+            <h3 style="color: var(--accent-cyan); margin-bottom: 12px;">Our Academic Mission</h3>
+            <p style="color: var(--text-grey); margin-bottom: 14px;">
+              Traditional 2D textbook diagrams often make it difficult for students to understand spatial depth—such as how blood flows across cardiac valves or how an impeller and chopper interact inside a Rapid Mixer Granulator.
+            </p>
+            <p style="color: var(--text-grey);">
+              EduDiagram solves this by pairing clean, distraction-free dark-navy interfaces with interactive 3D models, progressive zoom levels, and structured component breakdowns.
+            </p>
+          </div>
+
+          <div class="info-panel">
+            <h3 style="color: var(--accent-cyan); margin-bottom: 12px;">Who It Is Built For</h3>
+            <ul style="color: var(--text-grey); padding-left: 18px; display: flex; flex-direction: column; gap: 10px;">
+              <li><strong>B.Pharm &amp; D.Pharm Students:</strong> Master industrial pharmacy unit operations, tablet compression, granulation, and liquid dosage lines.</li>
+              <li><strong>MBBS, Nursing &amp; Allied Health Learners:</strong> Inspect the 10 human body systems and internal organ structures in 360 degrees.</li>
+              <li><strong>Educators &amp; Institutions:</strong> Demonstrate internal mechanisms live during lectures and laboratory sessions.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PAGE 7: CONTACT PAGE
+         ====================================================================== -->
+    <section id="page-contact" class="page-view">
+      <div class="container">
+        <div class="breadcrumb">
+          <span class="crumb-link" onclick="navigateTo('home')">Home</span>
+          <span>/</span>
+          <span>Contact Us</span>
+        </div>
+
+        <div class="page-header-block">
+          <span class="page-tag">Get In Touch</span>
+          <h1 class="page-title">Contact EduDiagram</h1>
+          <p class="page-desc">
+            Have a suggestion for a new 3D anatomical organ, pharmaceutical machine, or academic partnership? Reach out to our educational content team.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="info-panel">
+            <form onsubmit="handleContactSubmit(event)">
+              <div class="form-group">
+                <label for="contactName">Full Name</label>
+                <input type="text" id="contactName" class="form-control" placeholder="e.g., Dr. Aarav Sharma / Student Name" required />
+              </div>
+              <div class="form-group">
+                <label for="contactEmail">Email Address</label>
+                <input type="email" id="contactEmail" class="form-control" placeholder="you@college.edu.in" required />
+              </div>
+              <div class="form-group">
+                <label for="contactTopic">Topic / Model Request</label>
+                <input type="text" id="contactTopic" class="form-control" placeholder="e.g., Request 3D model for Fluid Bed Processor" required />
+              </div>
+              <div class="form-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" rows="4" class="form-control" placeholder="Write your query or academic feedback..." required></textarea>
+              </div>
+              <button type="submit" class="btn-primary">Send Message →</button>
+              <p id="contactSuccessMsg" style="display: none; color: var(--accent-cyan); margin-top: 14px; font-weight: 600;">
+                Thank you! Your message has been received by the EduDiagram academic team.
+              </p>
+            </form>
+          </div>
+
+          <div class="info-panel" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 style="color: var(--accent-cyan); margin-bottom: 14px;">Academic Support Desk</h3>
+              <p style="color: var(--text-grey); margin-bottom: 20px;">
+                We continuously expand our 3D library based on pharmacy and medical university syllabi.
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 14px; color: var(--text-grey); font-size: 0.94rem;">
+                <div><strong style="color: var(--text-white);">Email:</strong> support@edudiagram.edu.in</div>
+                <div><strong style="color: var(--text-white);">Academic Hours:</strong> Monday – Saturday, 9:00 AM – 6:00 PM IST</div>
+                <div><strong style="color: var(--text-white);">Coverage:</strong> Human Anatomy (10 Systems) &amp; Pharmaceutical Machinery (30+ Equipment Models)</div>
+              </div>
+            </div>
+
+            <div class="footer-note" style="margin-top: 24px;">
+              <strong>Note:</strong> All 3D diagrams and component guides on EduDiagram are curated strictly for educational and academic learning purposes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER SECTION
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand" onclick="navigateTo('home')">
+            <div class="brand-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#21B8D5" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">Edu<span>Diagram</span></span>
+              <span class="brand-tagline">Explore. Understand. Learn Visually.</span>
+            </div>
+          </div>
+          <p>
+            Making complex medical and pharmaceutical concepts easier to understand through interactive 3D learning.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li onclick="navigateTo('home')">Home</li>
+            <li onclick="navigateTo('human-body')">Human Body</li>
+            <li onclick="navigateTo('pharma-machines')">Pharmaceutical Machines</li>
+            <li onclick="navigateTo('about')">About Us</li>
+            <li onclick="navigateTo('contact')">Contact Us</li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Important Note</h4>
+          <div class="footer-note">
+            This platform is designed for educational and academic learning purposes.
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>EduDiagram – Explore. Understand. Learn Visually.</span>
+        <span>© 2026 EduDiagram. All Rights Reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT DATA & INTERACTIVE 3D ENGINE
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. STRUCTURED CURRICULUM DATA
+       ------------------------------------------------------------------------ */
+    const HUMAN_BODY_SYSTEMS = [
+      { id: "skeletal", name: "Skeletal System", desc: "Explore 206 bones, axial & appendicular skeletons, joints, and bone marrow architecture.", targetDiagram: "femur" },
+      { id: "muscular", name: "Muscular System", desc: "Inspect skeletal, smooth, and cardiac muscle fibers, tendons, and biomechanical movement.", targetDiagram: "heart" },
+      { id: "nervous", name: "Nervous System", desc: "Study the human brain lobes, spinal cord pathways, cranial nerves, and neuron synapses.", targetDiagram: "brain" },
+      { id: "circulatory", name: "Circulatory System", desc: "Examine the four-chambered human heart, valves, aorta, vena cava, and systemic vessels.", targetDiagram: "heart" },
+      { id: "respiratory", name: "Respiratory System", desc: "Visualize the trachea, bronchi, bronchioles, alveoli, and left/right pulmonary lobes.", targetDiagram: "lungs" },
+      { id: "digestive", name: "Digestive System", desc: "Trace the alimentary canal from esophagus and stomach to small intestine, liver, and pancreas.", targetDiagram: "heart" },
+      { id: "urinary", name: "Urinary System", desc: "Inspect kidney cortex, medulla, nephrons, ureters, urinary bladder, and filtration pathways.", targetDiagram: "heart" },
+      { id: "reproductive", name: "Reproductive System", desc: "Understand male and female anatomical organs, gametogenesis structures, and endocrine links.", targetDiagram: "heart" },
+      { id: "endocrine", name: "Endocrine System", desc: "Locate hormone-secreting glands including pituitary, thyroid, adrenal glands, and pancreas.", targetDiagram: "brain" },
+      { id: "sensory", name: "Sensory Organs", desc: "Explore internal structures of the human eye, middle/inner ear ossicles, and olfactory receptors.", targetDiagram: "brain" }
+    ];
+
+    const MACHINE_CATEGORIES = {
+      tablet: {
+        title: "Tablet Manufacturing Machines",
+        description: "Explore the different machines involved in tablet manufacturing, from raw material preparation to final tablet packaging.",
+        machines: [
+          { id: "vibro-sifter", name: "Vibro Sifter", desc: "Gyratory vibratory screen used for particle size separation and sieving of dry pharmaceutical powders." },
+          { id: "rmg", name: "Rapid Mixer Granulator (RMG)", desc: "High-speed wet granulation unit combining dry mixing and binder dispersion in a single closed bowl." },
+          { id: "multi-mill", name: "Multi Mill", desc: "High-speed swinging-blade pulverizer for wet and dry granulation sizing and lump breaking." },
+          { id: "fbd", name: "Fluid Bed Dryer (FBD)", desc: "Fluidized hot-air drying system that rapidly removes moisture from wet granules uniformly." },
+          { id: "octagonal-blender", name: "Octagonal Blender", desc: "Low-shear geometric tumble blender ideal for gentle lubrication of dried granules prior to compression." },
+          { id: "compression", name: "Tablet Compression Machine", desc: "High-speed rotary turret press that compresses granules into uniform tablets using upper and lower punches." },
+          { id: "deduster", name: "Tablet Deduster", desc: "Vibratory spiral unit that removes surface powder dust from compressed tablets before coating or packing." },
+          { id: "metal-detector", name: "Metal Detector", desc: "Inline electromagnetic inspection system that rejects tablets containing trace ferrous or non-ferrous particles." },
+          { id: "coating-machine", name: "Tablet Coating Machine", desc: "Perforated rotating pan with spray guns and hot-air drying for film or sugar coating of tablets." },
+          { id: "blister-packing", name: "Blister Packaging Machine", desc: "Thermoforming and cold-forming packaging line that seals individual tablets in PVC/Alu blister cavities." }
+        ]
+      },
+      syrup: {
+        title: "Syrup Manufacturing Machines",
+        description: "Discover the machines used in the preparation, mixing, filtration and packaging of pharmaceutical syrups.",
+        machines: [
+          { id: "pw-tank", name: "Purified Water Storage Tank", desc: "Jacketed SS316L sanitary vessel maintaining purified water under continuous recirculation." },
+          { id: "syrup-vessel", name: "Syrup Manufacturing Vessel", desc: "Primary sugar-dissolving and base preparation tank equipped with anchor agitator and bottom discharge." },
+          { id: "heating-mixing-tank", name: "Heating and Mixing Tank", desc: "Steam or electrically jacketed vessel for thermal dissolution of sucrose and active excipients." },
+          { id: "high-speed-stirrer", name: "High-Speed Stirrer", desc: "Top-entry turbine agitator ensuring rapid vortex dispersion of soluble ingredients." },
+          { id: "homogenizer", name: "Homogenizer", desc: "High-shear rotor-stator unit producing uniform viscosity and clear, lump-free syrup consistency." },
+          { id: "filtration-system", name: "Filtration System", desc: "Zero-hold-up filter press and cartridge housing removing suspended particulates from liquid syrup." },
+          { id: "storage-tank", name: "Storage Tank", desc: "Buffer holding vessel transferring clarified bulk syrup safely to the bottling line." },
+          { id: "bottle-washing", name: "Bottle Washing Machine", desc: "Rotary multi-stage air and purified-water rinser for glass and PET pharmaceutical bottles." },
+          { id: "liquid-filling", name: "Liquid Filling Machine", desc: "Volumetric piston or flow-meter nozzle filler delivering accurate syrup doses into bottles." },
+          { id: "bottle-capping", name: "Bottle Capping Machine", desc: "Rotary ROPP and screw-cap sealing head providing tamper-evident closure integrity." },
+          { id: "labelling-machine", name: "Labelling Machine", desc: "High-speed wrap-around adhesive label applicator with batch-code printing integration." }
+        ]
+      },
+      suspension: {
+        title: "Suspension Manufacturing Machines",
+        description: "Explore the equipment used for mixing, dispersing, homogenizing and packaging pharmaceutical suspensions.",
+        machines: [
+          { id: "mfg-mixing-tank", name: "Manufacturing Mixing Tank", desc: "SS316L conical-bottom dispersion vessel designed to keep insoluble API particles uniformly suspended." },
+          { id: "high-shear-mixer", name: "High-Shear Mixer", desc: "Intense hydraulic shear mixer that wets hydrophobic powders and prevents flocculation." },
+          { id: "homogenizer", name: "Homogenizer", desc: "Inline high-pressure emulsifying and dispersing unit stabilizing biphasic liquid suspensions." },
+          { id: "colloid-mill", name: "Colloid Mill", desc: "Conical rotor-stator wet grinder reducing solid particle size down to micron ranges." },
+          { id: "propeller-mixer", name: "Propeller Mixer", desc: "Axial-flow marine propeller agitator maintaining continuous gentle suspension without air entrapment." },
+          { id: "holding-tank", name: "Storage and Holding Tank", desc: "Agitated holding tank preventing sedimentation prior to volumetric bottle filling." },
+          { id: "liquid-filling", name: "Liquid Filling Machine", desc: "Recirculating volumetric filling station engineered for viscous oral suspensions." },
+          { id: "bottle-capping", name: "Bottle Capping Machine", desc: "Precision torque capping system ensuring leak-proof sealing of suspension bottles." },
+          { id: "labelling-machine", name: "Labelling Machine", desc: "Automated pharmaceutical bottle labeller applying dosage and shake-well instructions." }
+        ]
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. DETAILED INTERACTIVE 3D DIAGRAM DEFINITIONS
+       ------------------------------------------------------------------------ */
+    const DIAGRAMS = {
+      /* === RAPID MIXER GRANULATOR (RMG) === */
+      "rmg": {
+        title: "Rapid Mixer Granulator (RMG)",
+        tag: "Pharmaceutical Machinery • Tablet Line",
+        parentLabel: "Tablet Manufacturing Machines",
+        parentAction: () => openMachineListing("tablet"),
+        intro: "A Rapid Mixer Granulator is a pharmaceutical machine used for mixing powders and preparing wet granules during tablet manufacturing.",
+        block1Title: "Working Principle",
+        block1Text: "The Rapid Mixer Granulator operates on the principle of high-shear mechanical agitation and centrifugal vortex formation. Dry pharmaceutical powders are loaded into the cylindrical mixing bowl and fluidized by the bottom-driven main impeller, creating a toroidal swirling motion. Liquid binder solution is then sprayed onto the moving powder bed while the side-mounted high-speed chopper breaks down large wet agglomerates into uniform, dense granules.",
+        block2Title: "Applications",
+        block2List: [
+          "Dry mixing of Active Pharmaceutical Ingredients (APIs) with excipients such as lactose, starch, and microcrystalline cellulose.",
+          "Wet granulation to improve powder flowability, compressibility, and content uniformity prior to tablet compression.",
+          "Controlled densification of low-bulk-density pharmaceutical formulations in cGMP solid dosage plants.",
+          "Rapid reproducible batch processing with short mixing cycles (typically 5 to 12 minutes per batch)."
+        ],
+        components: [
+          {
+            id: "bowl",
+            name: "Mixing Bowl",
+            x: 210, y: 185,
+            func: "Holds dry powders and liquid binder in a sealed, sanitary SS316L cylindrical chamber.",
+            principle: "Mirror-polished internal walls eliminate dead zones and promote smooth toroidal powder circulation.",
+            explanation: "Constructed from pharmaceutical-grade stainless steel (SS316L) with a conical top lid, sight glass, and binder addition port for contamination-free wet granulation."
+          },
+          {
+            id: "impeller",
+            name: "Impeller",
+            x: 235, y: 245,
+            func: "Lifts, folds, and fluidizes the powder bed in a high-speed horizontal vortex.",
+            principle: "Three-blade bottom-mounted rotor sweeps close to the bowl base to prevent powder stagnation.",
+            explanation: "Rotating at 100–300 RPM, the impeller imparts kinetic energy to dry powders and evenly distributes the liquid binder across every particle."
+          },
+          {
+            id: "chopper",
+            name: "Chopper",
+            x: 315, y: 210,
+            func: "Cuts and shears oversized wet lumps into uniform, spherical granules.",
+            principle: "High-RPM multi-blade tulip cutter mounted horizontally on the side wall intersects the swirling powder mass.",
+            explanation: "Operating at 1,500–3,000 RPM, the chopper controls granule size distribution and prevents over-wetting or cake formation."
+          },
+          {
+            id: "motor",
+            name: "Motor",
+            x: 175, y: 335,
+            func: "Provides variable-frequency mechanical power to drive both the main impeller and chopper shafts.",
+            principle: "Dual electric induction motors controlled via VFD (Variable Frequency Drive) adjust torque and RPM per granulation stage.",
+            explanation: "Housed safely inside the lower stainless-steel cabinet with pneumatic air-purged shaft seals to prevent powder ingress."
+          },
+          {
+            id: "discharge",
+            name: "Discharge Valve",
+            x: 335, y: 255,
+            func: "Releases finished wet granules rapidly into a fluid bed dryer bowl or multi-mill.",
+            principle: "Pneumatically actuated flush-bottom piston plug seals tightly during mixing and retracts cleanly upon completion.",
+            explanation: "Designed with zero dead-space geometry so no unmixed powder escapes granulation during the batch cycle."
+          },
+          {
+            id: "panel",
+            name: "Control Panel",
+            x: 415, y: 155,
+            func: "Monitors and automates impeller speed, chopper RPM, mixing timer, and safety interlocks.",
+            principle: "PLC-based HMI touchscreen executes programmable recipes and records batch parameters for cGMP compliance.",
+            explanation: "Allows operators to switch seamlessly between dry mixing, binder addition, wet massing, and automated discharge modes."
+          },
+          {
+            id: "drive",
+            name: "Drive Assembly",
+            x: 245, y: 315,
+            func: "Transmits torque smoothly from the drive motor to the main impeller gearbox and mechanical seal.",
+            principle: "Heavy-duty V-belt and helical gearbox coupling ensures vibration-free high-torque rotation under heavy wet-mass load.",
+            explanation: "Includes air-purged mechanical seals that protect bearings from fine pharmaceutical dust and wash-in-place (WIP) fluids."
+          }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <!-- Base Cabinet & Drive Housing -->
+            <rect x="135" y="275" width="215" height="92" rx="10" fill="#0B223D" stroke="#21B8D5" stroke-width="2"/>
+            <rect x="150" y="290" width="185" height="62" rx="6" fill="#071B33" stroke="#1E4B7A" stroke-width="1.2"/>
+            <!-- Motor & Drive Assembly internals -->
+            <rect x="160" y="308" width="58" height="36" rx="5" fill="#133863" stroke="#21B8D5" stroke-width="1.5"/>
+            <line x1="218" y1="326" x2="255" y2="326" stroke="#21B8D5" stroke-width="4"/>
+            <rect x="242" y="296" width="32" height="46" rx="4" fill="#164273" stroke="#21B8D5" stroke-width="1.5"/>
+            <!-- Mixing Bowl Cylinder -->
+            <path d="M145 140 L335 140 L325 275 L155 275 Z" fill="#102944" fill-opacity="0.88" stroke="#21B8D5" stroke-width="2.4"/>
+            <!-- Conical Top Lid -->
+            <path d="M145 140 L185 88 L295 88 L335 140 Z" fill="#15375C" stroke="#21B8D5" stroke-width="2.2"/>
+            <rect x="218" y="62" width="44" height="26" rx="4" fill="#0B223D" stroke="#21B8D5" stroke-width="1.8"/>
+            <!-- Progressive Zoom Internal Cross-Section Details -->
+            <g class="deep-zoom-layer">
+              <ellipse cx="240" cy="215" rx="76" ry="26" stroke="#21B8D5" stroke-width="1.3" stroke-dasharray="5 4"/>
+              <path d="M175 190 C205 165, 275 165, 305 190" stroke="#4CE1FF" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <text x="172" y="160" fill="#4CE1FF" font-size="10" font-weight="600">TOROIDAL VORTEX FLOW</text>
+              <text x="163" y="356" fill="#B8C7D9" font-size="9">VFD MOTOR + AIR-PURGED SEAL</text>
+            </g>
+            <!-- Impeller Blades -->
+            <ellipse cx="240" cy="252" rx="68" ry="12" fill="#21B8D5" fill-opacity="0.28" stroke="#21B8D5" stroke-width="2"/>
+            <rect x="234" y="232" width="12" height="43" fill="#21B8D5"/>
+            <!-- Side Chopper Assembly -->
+            <rect x="331" y="196" width="42" height="24" rx="4" fill="#15375C" stroke="#21B8D5" stroke-width="1.8"/>
+            <line x1="305" y1="208" x2="331" y2="208" stroke="#FFFFFF" stroke-width="2.5"/>
+            <line x1="308" y1="196" x2="308" y2="220" stroke="#21B8D5" stroke-width="2.5"/>
+            <!-- Discharge Chute -->
+            <path d="M326 244 L378 262 L370 282 L324 268 Z" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Control Panel Stand -->
+            <line x1="415" y1="195" x2="415" y2="367" stroke="#21B8D5" stroke-width="4"/>
+            <line x1="350" y1="320" x2="415" y2="320" stroke="#21B8D5" stroke-width="3"/>
+            <rect x="382" y="118" width="68" height="78" rx="8" fill="#102944" stroke="#21B8D5" stroke-width="2.2"/>
+            <rect x="392" y="130" width="48" height="34" rx="4" fill="#041122" stroke="#21B8D5" stroke-width="1.3"/>
+            <circle cx="404" cy="178" r="4" fill="#21B8D5"/>
+            <circle cx="426" cy="178" r="4" fill="#FFFFFF"/>
+            <!-- Interactive Hotspots -->
+            ${renderHotspotNodes(DIAGRAMS["rmg"].components, selectedId)}
+          </svg>
+        `
+      },
+
+      /* === HUMAN HEART === */
+      "heart": {
+        title: "Human Heart – 3D Interactive Anatomy",
+        tag: "Human Body • Circulatory System",
+        parentLabel: "Human Body",
+        parentAction: () => navigateTo("human-body"),
+        intro: "Explore the human heart through an interactive 3D anatomical model. Understand its chambers, valves, major blood vessels and internal structures.",
+        block1Title: "Cardiac Cycle & Blood Flow Mechanism",
+        block1Text: "The human heart functions as a synchronized dual muscular pump. Deoxygenated blood enters the Right Atrium via the Superior and Inferior Vena Cava, passes through the Tricuspid Valve into the Right Ventricle, and is pumped through the Pulmonary Valve into the Pulmonary Artery toward the lungs. Oxygen-rich blood returns to the Left Atrium, flows through the Mitral Valve into the thick-walled Left Ventricle, and is ejected through the Aortic Valve into the Aorta to supply the entire body.",
+        block2Title: "Key Anatomical & Physiological Functions",
+        block2List: [
+          "Maintains continuous pulmonary oxygenation and systemic arterial blood pressure.",
+          "Unidirectional fibrous heart valves prevent backward regurgitation during ventricular systole.",
+          "The Left Ventricle possesses the thickest myocardium to overcome high systemic vascular resistance.",
+          "Intrinsic sinoatrial (SA) and atrioventricular (AV) nodes coordinate rhythmic cardiac contractions."
+        ],
+        components: [
+          {
+            id: "ra",
+            name: "Right Atrium",
+            x: 195, y: 185,
+            func: "Receives deoxygenated venous blood returning from the systemic circulation.",
+            principle: "Located in the upper-right chamber of the heart; houses the sinoatrial (SA) pacemaker node.",
+            explanation: "Collects venous return from the Superior Vena Cava, Inferior Vena Cava, and coronary sinus before contracting to fill the right ventricle."
+          },
+          {
+            id: "la",
+            name: "Left Atrium",
+            x: 315, y: 175,
+            func: "Receives freshly oxygenated blood returning from the left and right lungs.",
+            principle: "Positioned in the upper-left posterior chamber; receives four pulmonary veins.",
+            explanation: "Acts as a low-pressure reservoir that delivers oxygen-rich blood across the mitral valve into the left ventricle during diastole."
+          },
+          {
+            id: "rv",
+            name: "Right Ventricle",
+            x: 220, y: 265,
+            func: "Pumps deoxygenated blood into the low-pressure pulmonary circulation for gas exchange.",
+            principle: "Forms the anterior inferior border of the heart; crescent-shaped chamber.",
+            explanation: "Contracts during systole to propel venous blood upward through the pulmonary valve into the pulmonary trunk."
+          },
+          {
+            id: "lv",
+            name: "Left Ventricle",
+            x: 305, y: 270,
+            func: "Generates high pressure to pump oxygenated blood throughout the entire systemic body.",
+            principle: "Forms the cardiac apex; features the thickest muscular myocardium (10–15 mm).",
+            explanation: "Its powerful contraction overcomes systemic arterial resistance to perfuse the brain, coronary arteries, and peripheral organs."
+          },
+          {
+            id: "tricuspid",
+            name: "Tricuspid Valve",
+            x: 205, y: 225,
+            func: "Prevents backflow of blood from the right ventricle into the right atrium during systole.",
+            principle: "Located at the right atrioventricular orifice; anchored by chordae tendineae and papillary muscles.",
+            explanation: "Composed of three fibrous cusps that open freely during ventricular filling and snap shut when right ventricular pressure rises."
+          },
+          {
+            id: "mitral",
+            name: "Mitral Valve",
+            x: 312, y: 220,
+            func: "Ensures one-way blood flow from the left atrium into the left ventricle.",
+            principle: "Located at the left atrioventricular junction; also called the bicuspid valve.",
+            explanation: "Withstands high left-ventricular systolic pressures via two strong leaflets tethered by chordae tendineae."
+          },
+          {
+            id: "pulmonary-valve",
+            name: "Pulmonary Valve",
+            x: 248, y: 178,
+            func: "Permits blood ejection into the pulmonary artery and prevents diastolic backflow into the right ventricle.",
+            principle: "Semilunar valve situated at the entrance of the pulmonary trunk.",
+            explanation: "Contains three pocket-like semilunar cusps that close passively when pulmonary arterial pressure exceeds ventricular pressure."
+          },
+          {
+            id: "aortic-valve",
+            name: "Aortic Valve",
+            x: 275, y: 195,
+            func: "Regulates oxygenated blood ejection from the left ventricle into the ascending aorta.",
+            principle: "Semilunar valve positioned between the left ventricular outflow tract and aortic root.",
+            explanation: "Opens during ventricular systole and closes during diastole to maintain coronary perfusion pressure."
+          },
+          {
+            id: "aorta",
+            name: "Aorta",
+            x: 265, y: 88,
+            func: "Distributes oxygenated blood from the left ventricle to all systemic arteries.",
+            principle: "Arises from the left ventricle, arching superiorly before descending through the thorax.",
+            explanation: "The largest elastic artery in the human body; its elastic recoil maintains continuous blood flow between heartbeats."
+          },
+          {
+            id: "pulmonary-artery",
+            name: "Pulmonary Artery",
+            x: 298, y: 125,
+            func: "Carries deoxygenated blood from the right ventricle to the alveolar capillaries of the lungs.",
+            principle: "Bifurcates beneath the aortic arch into left and right pulmonary arteries.",
+            explanation: "The only artery in the adult human body that carries deoxygenated venous blood."
+          },
+          {
+            id: "svc",
+            name: "Superior Vena Cava",
+            x: 195, y: 105,
+            func: "Drains deoxygenated blood from the head, neck, and upper limbs into the right atrium.",
+            principle: "Enters the superior aspect of the right atrium vertically.",
+            explanation: "Formed by the union of the left and right brachiocephalic veins without any venous valve at its atrial opening."
+          },
+          {
+            id: "ivc",
+            name: "Inferior Vena Cava",
+            x: 195, y: 315,
+            func: "Returns deoxygenated blood from the lower body, abdomen, and pelvis to the right atrium.",
+            principle: "Ascends through the diaphragm to enter the posteroinferior right atrium.",
+            explanation: "The largest-diameter vein in the human body, delivering high-volume venous return back to the heart."
+          }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <!-- Superior & Inferior Vena Cava -->
+            <path d="M182 75 L208 75 L208 165 L182 165 Z" fill="#17497A" stroke="#21B8D5" stroke-width="2"/>
+            <path d="M184 285 L208 285 L208 350 L184 350 Z" fill="#17497A" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Aortic Arch -->
+            <path d="M242 155 C242 62, 308 62, 308 135 L284 135 C284 95, 265 95, 265 155 Z" fill="#235F99" stroke="#21B8D5" stroke-width="2.2"/>
+            <line x1="258" y1="74" x2="258" y2="54" stroke="#21B8D5" stroke-width="4"/>
+            <line x1="274" y1="70" x2="274" y2="50" stroke="#21B8D5" stroke-width="4"/>
+            <line x1="290" y1="74" x2="290" y2="54" stroke="#21B8D5" stroke-width="4"/>
+            <!-- Pulmonary Artery Trunk -->
+            <path d="M245 182 C255 132, 305 112, 345 122 L340 142 C305 135, 275 148, 266 188 Z" fill="#1B568C" stroke="#4CE1FF" stroke-width="2"/>
+            <!-- Main Cardiac Silhouette (4 Chambers) -->
+            <path d="M185 155 C152 175, 155 245, 198 288 C238 328, 302 342, 326 322 C355 298, 356 212, 330 165 C305 145, 220 145, 185 155 Z"
+                  fill="#102944" stroke="#21B8D5" stroke-width="2.6"/>
+            <!-- Interventricular & Interatrial Septum -->
+            <path d="M254 162 L272 325" stroke="#21B8D5" stroke-width="3"/>
+            <path d="M172 222 L342 218" stroke="#21B8D5" stroke-width="2" stroke-dasharray="6 4"/>
+            <!-- Progressive Zoom Internal Myocardium & Chordae Tendineae -->
+            <g class="deep-zoom-layer">
+              <path d="M202 228 L194 265 M212 228 L218 268 M306 222 L296 266 M318 222 L322 268" stroke="#4CE1FF" stroke-width="1.4"/>
+              <text x="276" y="302" fill="#4CE1FF" font-size="9" font-weight="600">THICK LV MYOCARDIUM</text>
+              <text x="176" y="205" fill="#B8C7D9" font-size="9">SA NODE</text>
+            </g>
+            <!-- Interactive Hotspots -->
+            ${renderHotspotNodes(DIAGRAMS["heart"].components, selectedId)}
+          </svg>
+        `
+      },
+
+      /* === TABLET COMPRESSION MACHINE === */
+      "compression": {
+        title: "Tablet Compression Machine",
+        tag: "Pharmaceutical Machinery • Tablet Line",
+        parentLabel: "Tablet Manufacturing Machines",
+        parentAction: () => openMachineListing("tablet"),
+        intro: "A rotary Tablet Compression Machine compacts dry pharmaceutical granules into uniform tablets of precise weight, thickness, and hardness.",
+        block1Title: "Working Principle",
+        block1Text: "The rotary tablet press operates via continuous die-filling, weight metering, pre-compression, main compression, and tablet ejection. Granules flow from the hopper through a feed frame into rotating die cavities. Lower punches drop to set the exact fill volume, pass over compression rollers where upper and lower punches exert high hydraulic/mechanical force, and then ascend to eject finished tablets.",
+        block2Title: "Applications",
+        block2List: [
+          "High-speed mass production of uncoated, bilayer, and film-coating core tablets.",
+          "Precision control of tablet hardness, friability, disintegration time, and weight variation.",
+          "Used across commercial pharmaceutical manufacturing facilities and R&D formulation labs."
+        ],
+        components: [
+          { id: "hopper", name: "Feed Hopper", x: 255, y: 85, func: "Stores bulk dry granules and feeds them steadily into the turret feed frame.", principle: "Conical stainless-steel funnel utilizing gravity and flow-assist paddles.", explanation: "Ensures uninterrupted powder flow so every die cavity fills consistently at high turret speeds." },
+          { id: "turret", name: "Rotary Turret", x: 255, y: 185, func: "Holds upper punches, die table, and lower punches in synchronized circular motion.", principle: "Precision-machined alloy head driven by a central worm gear shaft.", explanation: "Determines batch output capacity depending on the number of tooling stations (e.g., 16 to 61 stations)." },
+          { id: "punches", name: "Upper & Lower Punches", x: 215, y: 165, func: "Compress powder inside the die bore to form the tablet shape and embossing.", principle: "Guided by upper and lower cam tracks into high-load compression rollers.", explanation: "Hardened tool-steel punches define tablet diameter, curvature, and break-lines." },
+          { id: "rollers", name: "Compression Rollers", x: 300, y: 190, func: "Apply pre-compression and main compaction force onto punch heads.", principle: "Heavy-duty steel rollers convert vertical punch displacement into kilonewtons of compaction pressure.", explanation: "Pre-compression expels trapped air from powder beds to prevent tablet capping or lamination." },
+          { id: "chute", name: "Tablet Discharge Chute", x: 335, y: 235, func: "Guides newly ejected tablets out of the compression zone into a deduster.", principle: "Scraper blade deflects raised tablets smoothly into the exit chute.", explanation: "Includes an automated rejection gate to divert out-of-spec tablets during startup." }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <rect x="155" y="255" width="200" height="105" rx="8" fill="#0B223D" stroke="#21B8D5" stroke-width="2"/>
+            <rect x="175" y="125" width="160" height="130" rx="6" fill="#102944" stroke="#21B8D5" stroke-width="2.2"/>
+            <!-- Hopper -->
+            <path d="M225 60 L285 60 L270 115 L240 115 Z" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Rotary Turret & Die Table -->
+            <rect x="195" y="175" width="120" height="22" rx="3" fill="#21B8D5" fill-opacity="0.28" stroke="#21B8D5" stroke-width="2"/>
+            <line x1="215" y1="142" x2="215" y2="230" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="255" y1="142" x2="255" y2="230" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="295" y1="142" x2="295" y2="230" stroke="#FFFFFF" stroke-width="3"/>
+            <!-- Compression Rollers -->
+            <circle cx="300" cy="142" r="14" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <circle cx="300" cy="230" r="14" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Discharge Chute -->
+            <path d="M315 215 L375 245 L368 260 L315 232 Z" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <g class="deep-zoom-layer">
+              <text x="188" y="168" fill="#4CE1FF" font-size="9" font-weight="600">DIE CAVITY &amp; PUNCH TOOLING</text>
+              <text x="195" y="312" fill="#B8C7D9" font-size="9">MAIN WORM GEARBOX DRIVE</text>
+            </g>
+            ${renderHotspotNodes(DIAGRAMS["compression"].components, selectedId)}
+          </svg>
+        `
+      },
+
+      /* === HUMAN BRAIN === */
+      "brain": {
+        title: "Human Brain – 3D Interactive Anatomy",
+        tag: "Human Body • Nervous System",
+        parentLabel: "Human Body",
+        parentAction: () => navigateTo("human-body"),
+        intro: "Explore the central command organ of the human nervous system, including the cerebral lobes, cerebellum, corpus callosum, and brainstem.",
+        block1Title: "Neuroanatomical Organization",
+        block1Text: "The human brain processes sensory input, coordinates voluntary motor movement, regulates autonomic homeostasis, and enables cognition and memory. Its outer cerebral cortex is folded into gyri and sulci to maximize neuronal surface area, while deeper structures relay signals through the thalamus and brainstem to the spinal cord.",
+        block2Title: "Major Functional Regions",
+        block2List: [
+          "Frontal & Parietal Lobes: Executive decision-making, voluntary motor control, and somatosensory perception.",
+          "Temporal & Occipital Lobes: Auditory processing, memory encoding, and visual cortex interpretation.",
+          "Cerebellum & Brainstem: Fine motor balance, posture coordination, and vital cardiorespiratory control."
+        ],
+        components: [
+          { id: "frontal", name: "Frontal Lobe", x: 185, y: 155, func: "Governs voluntary motor movement, reasoning, speech production (Broca's area), and executive planning.", principle: "Located anterior to the central sulcus in the cerebral cortex.", explanation: "The largest cerebral lobe, critical for judgment, problem-solving, and motor initiation." },
+          { id: "parietal", name: "Parietal Lobe", x: 265, y: 120, func: "Integrates touch, temperature, pain, and spatial proprioception.", principle: "Positioned posterior to the central sulcus and superior to the occipital lobe.", explanation: "Contains the primary somatosensory cortex mapping sensory inputs from across the body." },
+          { id: "occipital", name: "Occipital Lobe", x: 345, y: 175, func: "Processes visual stimuli including color, motion, and spatial recognition.", principle: "Forms the posterior pole of each cerebral hemisphere.", explanation: "Receives optic nerve signals relayed through the lateral geniculate nucleus of the thalamus." },
+          { id: "temporal", name: "Temporal Lobe", x: 245, y: 215, func: "Manages auditory perception, language comprehension, and hippocampal memory consolidation.", principle: "Situated inferior to the lateral (Sylvian) fissure.", explanation: "Houses the primary auditory cortex and deep limbic memory structures." },
+          { id: "cerebellum", name: "Cerebellum", x: 318, y: 252, func: "Coordinates smooth muscle balance, posture, and fine motor precision.", principle: "Located inferior to the occipital lobe and posterior to the pons.", explanation: "Contains densely packed Purkinje neurons that fine-tune motor commands in real time." },
+          { id: "brainstem", name: "Brainstem (Pons & Medulla)", x: 255, y: 295, func: "Regulates involuntary heart rate, breathing rhythm, blood pressure, and cranial nerve reflexes.", principle: "Connects the cerebrum and cerebellum directly to the spinal cord.", explanation: "Essential life-sustaining pathway housing ascending sensory and descending motor tracts." }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <!-- Cerebrum Outer Contour -->
+            <path d="M145 205 C135 135, 195 85, 275 90 C345 95, 385 145, 372 205 C362 235, 315 245, 275 235 C235 245, 155 245, 145 205 Z"
+                  fill="#102944" stroke="#21B8D5" stroke-width="2.6"/>
+            <!-- Sulci Folds -->
+            <path d="M235 92 C232 135, 225 165, 218 190" stroke="#21B8D5" stroke-width="1.8"/>
+            <path d="M175 198 C225 188, 275 192, 325 205" stroke="#21B8D5" stroke-width="1.8"/>
+            <path d="M312 115 C308 150, 315 178, 332 198" stroke="#21B8D5" stroke-width="1.8"/>
+            <!-- Cerebellum -->
+            <path d="M278 236 C315 232, 355 248, 345 278 C332 298, 285 292, 275 268 Z"
+                  fill="#15375C" stroke="#4CE1FF" stroke-width="2"/>
+            <!-- Brainstem -->
+            <path d="M238 238 L268 242 L272 342 L244 342 Z" fill="#133863" stroke="#21B8D5" stroke-width="2"/>
+            <g class="deep-zoom-layer">
+              <path d="M210 165 C245 145, 285 145, 315 165" stroke="#4CE1FF" stroke-width="2" stroke-dasharray="4 3"/>
+              <text x="225" y="158" fill="#4CE1FF" font-size="9" font-weight="600">CORPUS CALLOSUM</text>
+            </g>
+            ${renderHotspotNodes(DIAGRAMS["brain"].components, selectedId)}
+          </svg>
+        `
+      },
+
+      /* === LUNGS === */
+      "lungs": {
+        title: "Human Lungs – 3D Interactive Anatomy",
+        tag: "Human Body • Respiratory System",
+        parentLabel: "Human Body",
+        parentAction: () => navigateTo("human-body"),
+        intro: "Inspect the respiratory tract, trachea, primary bronchi, right three-lobed lung, left two-lobed lung, and alveolar gas-exchange tree.",
+        block1Title: "Pulmonary Ventilation & Gas Exchange",
+        block1Text: "During inspiration, contraction of the diaphragm and external intercostal muscles expands thoracic volume, drawing air down the trachea into the right and left primary bronchi. Air branches through lobar and segmental bronchi into terminal bronchioles and microscopic alveoli, where oxygen diffuses into pulmonary capillaries and carbon dioxide is exhaled.",
+        block2Title: "Clinical & Anatomical Highlights",
+        block2List: [
+          "The Right Lung has 3 lobes (Superior, Middle, Inferior), while the Left Lung has 2 lobes and a cardiac notch.",
+          "C-shaped hyaline cartilage rings keep the trachea patent against negative intrathoracic pressure.",
+          "Over 300 million alveoli provide a vast thin-walled surface area for rapid O₂/CO₂ diffusion."
+        ],
+        components: [
+          { id: "trachea", name: "Trachea (Windpipe)", x: 260, y: 95, func: "Conducts inhaled air from the larynx down toward the thoracic bronchial bifurcation.", principle: "Reinforced by 16–20 C-shaped hyaline cartilage rings.", explanation: "Lined with pseudostratified ciliated columnar epithelium that clears mucus and inhaled particulates." },
+          { id: "bronchi", name: "Primary Bronchi", x: 260, y: 155, func: "Divides airflow into the right and left lungs at the carina.", principle: "The right main bronchus is wider, shorter, and more vertical than the left.", explanation: "Branches progressively into secondary (lobar) and tertiary (segmental) bronchi." },
+          { id: "right-lung", name: "Right Lung (3 Lobes)", x: 195, y: 225, func: "Performs pulmonary gas exchange across superior, middle, and inferior lobes.", principle: "Separated by horizontal and oblique fissures.", explanation: "Slightly larger in total volume than the left lung because the heart tilts toward the left hemithorax." },
+          { id: "left-lung", name: "Left Lung (2 Lobes)", x: 325, y: 225, func: "Performs gas exchange across superior and inferior lobes while accommodating the heart.", principle: "Features the cardiac notch and lingula on its anterior medial border.", explanation: "Divided by a single deep oblique fissure into upper and lower lobes." },
+          { id: "diaphragm", name: "Diaphragm", x: 260, y: 318, func: "Primary dome-shaped skeletal muscle driving pulmonary inspiration.", principle: "Contracts and flattens downward when innervated by the phrenic nerve (C3–C5).", explanation: "Creates negative intrathoracic pressure that draws fresh air into the lungs." }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <!-- Trachea -->
+            <rect x="248" y="65" width="24" height="95" rx="6" fill="#15375C" stroke="#21B8D5" stroke-width="2.2"/>
+            <line x1="248" y1="85" x2="272" y2="85" stroke="#21B8D5" stroke-width="1.5"/>
+            <line x1="248" y1="105" x2="272" y2="105" stroke="#21B8D5" stroke-width="1.5"/>
+            <line x1="248" y1="125" x2="272" y2="125" stroke="#21B8D5" stroke-width="1.5"/>
+            <!-- Right Lung -->
+            <path d="M238 145 C185 150, 148 215, 152 295 C185 305, 225 298, 238 275 Z" fill="#102944" stroke="#21B8D5" stroke-width="2.4"/>
+            <!-- Left Lung -->
+            <path d="M282 145 C335 150, 372 215, 368 295 C335 305, 298 295, 285 268 C298 245, 295 220, 282 210 Z" fill="#102944" stroke="#21B8D5" stroke-width="2.4"/>
+            <!-- Bronchial Tree -->
+            <path d="M260 155 L215 195 M215 195 L185 225 M215 195 L210 250 M260 155 L305 195 M305 195 L335 225 M305 195 L312 250" stroke="#4CE1FF" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Diaphragm -->
+            <path d="M148 312 Q260 285 372 312" stroke="#21B8D5" stroke-width="4" stroke-linecap="round"/>
+            <g class="deep-zoom-layer">
+              <circle cx="185" cy="225" r="10" stroke="#4CE1FF" stroke-dasharray="2 2"/>
+              <circle cx="335" cy="225" r="10" stroke="#4CE1FF" stroke-dasharray="2 2"/>
+              <text x="164" y="272" fill="#4CE1FF" font-size="9" font-weight="600">ALVEOLAR CAPILLARY BED</text>
+            </g>
+            ${renderHotspotNodes(DIAGRAMS["lungs"].components, selectedId)}
+          </svg>
+        `
+      },
+
+      /* === FEMUR BONE === */
+      "femur": {
+        title: "Femur Bone – 3D Interactive Anatomy",
+        tag: "Human Body • Skeletal System",
+        parentLabel: "Human Body",
+        parentAction: () => navigateTo("human-body"),
+        intro: "Inspect the longest and strongest bone in the human body, including the femoral head, neck, greater trochanter, diaphysis shaft, and distal condyles.",
+        block1Title: "Biomechanical Weight-Bearing Structure",
+        block1Text: "The femur transmits the entire weight of the upper body from the acetabulum of the pelvis down to the tibia at the knee joint. Its angled femoral neck increases mechanical leverage for hip abductor muscles, while dense cortical compact bone surrounds a central medullary marrow cavity.",
+        block2Title: "Key Anatomical Features",
+        block2List: [
+          "Proximal Femoral Head articulates with the pelvic acetabulum to form a ball-and-socket hip joint.",
+          "Greater & Lesser Trochanters serve as major insertion sites for gluteal and iliopsoas muscles.",
+          "Distal Medial & Lateral Condyles articulate with the tibial plateau and patella."
+        ],
+        components: [
+          { id: "head", name: "Femoral Head", x: 215, y: 92, func: "Articulates inside the pelvic acetabulum to enable multi-axial hip joint movement.", principle: "Spherical articular cartilage-covered head with a central fovea capitis.", explanation: "Supplied primarily by branches of the medial circumflex femoral artery." },
+          { id: "neck", name: "Femoral Neck", x: 242, y: 118, func: "Connects the femoral head to the shaft at an ~125° angle of inclination.", principle: "Offsets the shaft laterally to maximize hip range of motion.", explanation: "Reinforced internally by compressive and tensile trabecular bone arches." },
+          { id: "trochanter", name: "Greater Trochanter", x: 282, y: 112, func: "Provides a prominent traction lever arm for hip abductor and rotator muscles.", principle: "Large lateral projection palpable on the upper outer thigh.", explanation: "Insertion point for the gluteus medius, gluteus minimus, and piriformis muscles." },
+          { id: "shaft", name: "Femoral Shaft (Diaphysis)", x: 262, y: 215, func: "Withstands high axial, bending, and torsional loads during walking and running.", principle: "Thick-walled tubular cortical bone housing yellow bone marrow.", explanation: "Features the posterior linea aspera ridge for powerful thigh muscle attachment." },
+          { id: "condyles", name: "Medial & Lateral Condyles", x: 260, y: 318, func: "Form the superior articular surface of the human knee joint.", principle: "Broadened distal epiphysis distributing weight onto the tibia and menisci.", explanation: "Separated posteriorly by the intercondylar fossa housing the cruciate ligaments." }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <!-- Femur Silhouette -->
+            <path d="M215 72 C196 72, 192 104, 214 114 L238 128 L246 298 C230 306, 226 334, 248 336 C256 336, 260 328, 264 328 C268 328, 272 336, 282 336 C302 334, 298 306, 280 298 L276 132 C292 128, 296 102, 280 96 C268 92, 262 104, 254 106 L232 92 C232 78, 224 72, 215 72 Z"
+                  fill="#102944" stroke="#21B8D5" stroke-width="2.6"/>
+            <g class="deep-zoom-layer">
+              <line x1="261" y1="150" x2="261" y2="280" stroke="#4CE1FF" stroke-width="4" stroke-dasharray="6 3"/>
+              <text x="285" y="218" fill="#4CE1FF" font-size="9" font-weight="600">MEDULLARY CAVITY &amp; CORTEX</text>
+            </g>
+            ${renderHotspotNodes(DIAGRAMS["femur"].components, selectedId)}
+          </svg>
+        `
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       3. UNIVERSAL DIAGRAM GENERATOR FOR ALL OTHER MACHINES
+       (Ensures every single one of the 30+ machines opens a full 3D page)
+       ------------------------------------------------------------------------ */
+    function getOrBuildDiagram(diagramId) {
+      if (DIAGRAMS[diagramId]) return DIAGRAMS[diagramId];
+
+      // Find machine metadata across categories
+      let foundMachine = null;
+      let foundCatKey = "tablet";
+      for (const [catKey, catObj] of Object.entries(MACHINE_CATEGORIES)) {
+        const match = catObj.machines.find(m => m.id === diagramId);
+        if (match) {
+          foundMachine = match;
+          foundCatKey = catKey;
+          break;
+        }
+      }
+
+      const title = foundMachine ? foundMachine.name : "Pharmaceutical Equipment";
+      const desc = foundMachine ? foundMachine.desc : "Interactive 3D pharmaceutical process diagram.";
+      const catInfo = MACHINE_CATEGORIES[foundCatKey];
+
+      return {
+        title: title,
+        tag: `Pharmaceutical Machinery • ${catInfo.title}`,
+        parentLabel: catInfo.title,
+        parentAction: () => openMachineListing(foundCatKey),
+        intro: desc,
+        block1Title: "Working Principle",
+        block1Text: `${title} operates under strict cGMP sanitary design standards using SS316L contact parts. Raw materials or liquid media enter the primary processing chamber where controlled mechanical energy, thermal transfer, or precision filtration achieves uniform pharmaceutical product quality before clean discharge to the next unit operation.`,
+        block2Title: "Applications",
+        block2List: [
+          `Essential unit operation within ${catInfo.title.toLowerCase()} lines.`,
+          "Ensures batch-to-batch reproducibility, zero cross-contamination, and cGMP compliance.",
+          "Widely deployed in commercial pharmaceutical formulation plants and pilot R&D facilities."
+        ],
+        components: [
+          {
+            id: "chamber",
+            name: "Main SS316L Process Chamber",
+            x: 245, y: 175,
+            func: "Contains the pharmaceutical batch under hygienic, corrosion-resistant conditions.",
+            principle: "Mirror-finished internal surfaces (Ra < 0.4 µm) prevent product adhesion and enable easy CIP/SIP cleaning.",
+            explanation: `The core cylindrical vessel of the ${title}, engineered to isolate active pharmaceutical ingredients from external contaminants.`
+          },
+          {
+            id: "agitator",
+            name: "Rotor / Active Mechanism",
+            x: 245, y: 225,
+            func: "Delivers controlled mechanical agitation, dispersion, sieving, or metering action.",
+            principle: "Precision-balanced stainless shaft and working head driven at calibrated speeds.",
+            explanation: "Generates the primary physical force required to process powders, granules, syrups, or suspensions uniformly."
+          },
+          {
+            id: "inlet",
+            name: "Feed Inlet & Hopper Port",
+            x: 245, y: 105,
+            func: "Introduces raw materials or bulk liquid safely into the processing zone.",
+            principle: "Sanitary tri-clamp or flanged top connection with dust-tight / vapor-tight sealing.",
+            explanation: "Allows smooth continuous or batch feeding without interrupting process containment."
+          },
+          {
+            id: "outlet",
+            name: "Discharge Valve & Outlet",
+            x: 335, y: 255,
+            func: "Transfers processed material cleanly to the downstream manufacturing stage.",
+            principle: "Flush-mounted sanitary butterfly or pneumatic valve eliminating dead legs.",
+            explanation: "Ensures high product yield and rapid batch changeover."
+          },
+          {
+            id: "control",
+            name: "PLC Control Panel & Drive",
+            x: 395, y: 165,
+            func: "Regulates motor RPM, process timers, safety interlocks, and batch parameters.",
+            principle: "Variable Frequency Drive (VFD) paired with an operator HMI interface.",
+            explanation: "Provides real-time monitoring and automated overload protection throughout operation."
+          }
+        ],
+        renderSvg: (selectedId) => `
+          <svg width="520" height="400" viewBox="0 0 520 400" fill="none">
+            <!-- Structural Skid Frame -->
+            <rect x="145" y="275" width="210" height="82" rx="8" fill="#0B223D" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Inlet Port -->
+            <path d="M220 75 L270 75 L262 120 L228 120 Z" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Main Cylindrical Vessel -->
+            <rect x="165" y="120" width="160" height="155" rx="14" fill="#102944" stroke="#21B8D5" stroke-width="2.5"/>
+            <!-- Internal Rotor / Shaft -->
+            <line x1="245" y1="120" x2="245" y2="255" stroke="#4CE1FF" stroke-width="3"/>
+            <ellipse cx="245" cy="225" rx="52" ry="12" fill="#21B8D5" fill-opacity="0.28" stroke="#21B8D5" stroke-width="2"/>
+            <!-- Outlet Pipe -->
+            <path d="M325 245 L372 260 L366 276 L325 264 Z" fill="#15375C" stroke="#21B8D5" stroke-width="2"/>
+            <!-- PLC Control Cabinet -->
+            <line x1="395" y1="205" x2="395" y2="357" stroke="#21B8D5" stroke-width="3.5"/>
+            <rect x="365" y="130" width="60" height="75" rx="7" fill="#102944" stroke="#21B8D5" stroke-width="2"/>
+            <rect x="374" y="142" width="42" height="30" rx="3" fill="#041122" stroke="#21B8D5" stroke-width="1.2"/>
+            <g class="deep-zoom-layer">
+              <rect x="182" y="142" width="126" height="110" rx="8" stroke="#4CE1FF" stroke-dasharray="4 4"/>
+              <text x="192" y="158" fill="#4CE1FF" font-size="9" font-weight="600">SS316L INTERNAL CONTACT ZONE</text>
+            </g>
+            ${renderHotspotNodes(getOrBuildDiagramComponents(diagramId), selectedId)}
+          </svg>
+        `
+      };
+    }
+
+    function getOrBuildDiagramComponents(diagramId) {
+      if (DIAGRAMS[diagramId]) return DIAGRAMS[diagramId].components;
+      return [
+        { id: "chamber", x: 245, y: 175 },
+        { id: "agitator", x: 245, y: 225 },
+        { id: "inlet", x: 245, y: 105 },
+        { id: "outlet", x: 335, y: 255 },
+        { id: "control", x: 395, y: 165 }
+      ];
+    }
+
+    function renderHotspotNodes(components, selectedId) {
+      return components.map((comp, idx) => {
+        const isSelected = comp.id === selectedId;
+        return `
+          <g class="hotspot-node ${isSelected ? 'selected' : ''}" onclick="selectComponent('${comp.id}')">
+            <circle class="pin-ring" cx="${comp.x}" cy="${comp.y}" r="${isSelected ? 14 : 10}" fill="rgba(33, 184, 213, 0.25)" stroke="#21B8D5" stroke-width="1.8"/>
+            <circle class="pin-core" cx="${comp.x}" cy="${comp.y}" r="4.5" fill="${isSelected ? '#FFFFFF' : '#21B8D5'}"/>
+            <text x="${comp.x + 14}" y="${comp.y + 4}" fill="${isSelected ? '#FFFFFF' : '#B8C7D9'}" font-size="11" font-weight="${isSelected ? '700' : '500'}">
+              ${idx + 1}. ${comp.name || ''}
+            </text>
+          </g>
+        `;
+      }).join("");
+    }
+
+    /* ------------------------------------------------------------------------
+       4. PAGE ROUTING & RENDERING LOGIC
+       ------------------------------------------------------------------------ */
+    let currentDiagramObj = null;
+    let currentZoom = 1.0;
+    let currentRotation = 0;
+    let selectedComponentId = null;
+
+    function navigateTo(pageId) {
+      document.querySelectorAll(".page-view").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.add("active");
+
+      // Update active nav state
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === pageId);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Populate Human Body 10 Categories Grid
+    function initHumanBodyGrid() {
+      const grid = document.getElementById("humanBodyCategoriesGrid");
+      grid.innerHTML = HUMAN_BODY_SYSTEMS.map((sys, idx) => `
+        <div class="cat-box" onclick="openDiagram('${sys.targetDiagram}')">
+          <div>
+            <div class="cat-box-top">
+              <span class="cat-index">SYSTEM ${String(idx + 1).padStart(2, "0")}</span>
+              <span style="font-size: 0.78rem; color: var(--accent-cyan);">3D Interactive</span>
+            </div>
+            <h3>${sys.name}</h3>
+            <p>${sys.desc}</p>
+          </div>
+          <span class="cat-link-text">Explore 3D Structures →</span>
+        </div>
+      `).join("");
+    }
+
+    // Open Machine Listing Page (Tablet, Syrup, Suspension)
+    function openMachineListing(catKey) {
+      const category = MACHINE_CATEGORIES[catKey];
+      if (!category) return;
+
+      document.getElementById("listingBreadcrumbTitle").textContent = category.title;
+      document.getElementById("listingPageTitle").textContent = category.title;
+      document.getElementById("listingPageDesc").textContent = category.description;
+
+      const grid = document.getElementById("machineCardsGrid");
+      grid.innerHTML = category.machines.map((m, idx) => `
+        <div class="machine-card">
+          <div class="machine-thumb">
+            <span class="thumb-badge">3D MODEL #${idx + 1}</span>
+            <svg width="110" height="90" viewBox="0 0 120 100" fill="none">
+              <rect x="32" y="22" width="56" height="50" rx="8" fill="#102944" stroke="#21B8D5" stroke-width="2"/>
+              <path d="M42 22 L50 10 L70 10 L78 22 Z" fill="#15375C" stroke="#21B8D5" stroke-width="1.6"/>
+              <line x1="60" y1="22" x2="60" y2="62" stroke="#4CE1FF" stroke-width="2"/>
+              <ellipse cx="60" cy="56" rx="18" ry="5" fill="#21B8D5" fill-opacity="0.35" stroke="#21B8D5" stroke-width="1.5"/>
+              <rect x="26" y="72" width="68" height="14" rx="4" fill="#071B33" stroke="#21B8D5" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="machine-body">
+            <div>
+              <h3>${idx + 1}. ${m.name}</h3>
+              <p>${m.desc}</p>
+            </div>
+            <button class="btn-outline" onclick="openDiagram('${m.id}')">Explore Diagram →</button>
+          </div>
+        </div>
+      `).join("");
+
+      navigateTo("machine-listing");
+    }
+
+    // Open Individual 3D Diagram Page
+    function openDiagram(diagramId) {
+      currentDiagramObj = getOrBuildDiagram(diagramId);
+      currentZoom = 1.0;
+      currentRotation = 0;
+
+      document.getElementById("diagramParentCrumb").textContent = currentDiagramObj.parentLabel;
+      document.getElementById("diagramParentCrumb").onclick = currentDiagramObj.parentAction;
+      document.getElementById("diagramCurrentCrumb").textContent = currentDiagramObj.title;
+      document.getElementById("diagramTag").textContent = currentDiagramObj.tag;
+      document.getElementById("diagramTitle").textContent = currentDiagramObj.title;
+      document.getElementById("diagramIntro").textContent = currentDiagramObj.intro;
+
+      document.getElementById("eduBlock1Title").textContent = currentDiagramObj.block1Title;
+      document.getElementById("eduBlock1Text").textContent = currentDiagramObj.block1Text;
+      document.getElementById("eduBlock2Title").textContent = currentDiagramObj.block2Title;
+      document.getElementById("eduBlock2List").innerHTML = currentDiagramObj.block2List
+        .map(item => `<li>${item}</li>`)
+        .join("");
+
+      // Select first component by default
+      const firstComp = currentDiagramObj.components[0];
+      selectedComponentId = firstComp ? firstComp.id : null;
+
+      renderDiagramStage();
+      renderComponentChips();
+      if (firstComp) updateInspectorPanel(firstComp);
+
+      navigateTo("diagram-viewer");
+    }
+
+    function renderDiagramStage() {
+      const layer = document.getElementById("modelTransformLayer");
+      layer.innerHTML = currentDiagramObj.renderSvg(selectedComponentId);
+      applyViewportTransform();
+    }
+
+    function renderComponentChips() {
+      const wrap = document.getElementById("componentChipsWrap");
+      wrap.innerHTML = currentDiagramObj.components.map(comp => `
+        <button
+          class="comp-chip ${comp.id === selectedComponentId ? 'active' : ''}"
+          onclick="selectComponent('${comp.id}')"
+        >
+          ${comp.name}
+        </button>
+      `).join("");
+    }
+
+    function selectComponent(compId) {
+      selectedComponentId = compId;
+      const comp = currentDiagramObj.components.find(c => c.id === compId);
+      if (!comp) return;
+
+      renderDiagramStage();
+      renderComponentChips();
+      updateInspectorPanel(comp);
+    }
+
+    function updateInspectorPanel(comp) {
+      document.getElementById("compName").textContent = comp.name;
+      document.getElementById("compFunction").textContent = comp.func;
+      document.getElementById("compPrinciple").textContent = comp.principle;
+      document.getElementById("compExplanation").textContent = comp.explanation;
+
+      // Render 3D mini sub-assembly preview
+      document.getElementById("compMiniSvg").innerHTML = `
+        <svg width="140" height="86" viewBox="0 0 140 86" fill="none">
+          <polygon points="70,10 112,32 112,64 70,82 28,64 28,32" fill="rgba(33,184,213,0.14)" stroke="#21B8D5" stroke-width="1.8"/>
+          <circle cx="70" cy="46" r="14" fill="#071B33" stroke="#4CE1FF" stroke-width="2"/>
+          <circle cx="70" cy="46" r="5" fill="#21B8D5"/>
+        </svg>
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       5. 3D VIEWPORT ZOOM, ROTATION & DRAG CONTROLS
+       ------------------------------------------------------------------------ */
+    function adjustZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.7, +(currentZoom + delta).toFixed(2)));
+      applyViewportTransform();
+    }
+
+    function rotateModel(deg) {
+      currentRotation = (currentRotation + deg) % 360;
+      applyViewportTransform();
+    }
+
+    function resetViewport() {
+      currentZoom = 1.0;
+      currentRotation = 0;
+      applyViewportTransform();
+    }
+
+    function applyViewportTransform() {
+      const layer = document.getElementById("modelTransformLayer");
+      const stage = document.getElementById("stageArea");
+      const readout = document.getElementById("zoomLevelReadout");
+
+      // Simulate 3D perspective tilt + scale
+      const skewY = Math.sin((currentRotation * Math.PI) / 180) * 6;
+      layer.style.transform = `scale(${currentZoom}) rotate(${currentRotation * 0.25}deg) skewY(${skewY}deg)`;
+
+      const pct = Math.round(currentZoom * 100);
+      if (currentZoom >= 1.4) {
+        stage.classList.add("deep-zoom-visible");
+        readout.textContent = `Zoom: ${pct}% (Internal Cross-Section Labels Active)`;
+      } else {
+        stage.classList.remove("deep-zoom-visible");
+        readout.textContent = `Zoom: ${pct}% (Overview Mode)`;
+      }
+    }
+
+    // Horizontal Mouse Drag to Rotate 3D Model
+    (function setupStageDrag() {
+      let isDragging = false;
+      let startX = 0;
+      const stage = document.getElementById("stageArea");
+
+      stage.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".hotspot-node")) return;
+        isDragging = true;
+        startX = e.clientX;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        startX = e.clientX;
+        rotateModel(dx * 0.45);
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+      });
+    })();
+
+    /* ------------------------------------------------------------------------
+       6. LIVE SEARCH ENGINE WITH INSTANT SUGGESTIONS
+       ------------------------------------------------------------------------ */
+    const SEARCH_INDEX = [
+      { title: "Human Heart", category: "Human Body", action: () => openDiagram("heart") },
+      { title: "Human Brain", category: "Human Body", action: () => openDiagram("brain") },
+      { title: "Femur Bone", category: "Skeletal System", action: () => openDiagram("femur") },
+      { title: "Lungs", category: "Respiratory System", action: () => openDiagram("lungs") },
+      { title: "Rapid Mixer Granulator (RMG)", category: "Tablet Machine", action: () => openDiagram("rmg") },
+      { title: "Tablet Compression Machine", category: "Tablet Machine", action: () => openDiagram("compression") },
+      { title: "Syrup Manufacturing Vessel", category: "Syrup Machine", action: () => openDiagram("syrup-vessel") },
+      { title: "Syrup Manufacturing Tank (Heating & Mixing)", category: "Syrup Machine", action: () => openDiagram("heating-mixing-tank") },
+      { title: "Homogenizer", category: "Syrup & Suspension", action: () => openDiagram("homogenizer") },
+      { title: "Fluid Bed Dryer (FBD)", category: "Tablet Machine", action: () => openDiagram("fbd") },
+      { title: "Vibro Sifter", category: "Tablet Machine", action: () => openDiagram("vibro-sifter") },
+      { title: "Multi Mill", category: "Tablet Machine", action: () => openDiagram("multi-mill") },
+      { title: "Octagonal Blender", category: "Tablet Machine", action: () => openDiagram("octagonal-blender") },
+      { title: "Tablet Coating Machine", category: "Tablet Machine", action: () => openDiagram("coating-machine") },
+      { title: "Blister Packaging Machine", category: "Tablet Machine", action: () => openDiagram("blister-packing") },
+      { title: "Colloid Mill", category: "Suspension Machine", action: () => openDiagram("colloid-mill") },
+      { title: "High-Shear Mixer", category: "Suspension Machine", action: () => openDiagram("high-shear-mixer") },
+      { title: "Liquid Filling Machine", category: "Packaging Line", action: () => openDiagram("liquid-filling") },
+      { title: "Skeletal System", category: "Human Body", action: () => navigateTo("human-body") },
+      { title: "Circulatory System", category: "Human Body", action: () => navigateTo("human-body") }
+    ];
+
+    function bindSearchInput(inputId, dropdownId) {
+      const input = document.getElementById(inputId);
+      const dropdown = document.getElementById(dropdownId);
+
+      input.addEventListener("input", () => {
+        const query = input.value.trim().toLowerCase();
+        if (!query) {
+          dropdown.classList.remove("active");
+          dropdown.innerHTML = "";
+          return;
+        }
+
+        const matches = SEARCH_INDEX.filter(item =>
+          item.title.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query)
+        );
+
+        if (matches.length === 0) {
+          dropdown.innerHTML = `
+            <div class="suggestion-item" style="cursor: default;">
+              <span class="suggestion-title" style="color: var(--text-grey);">No exact match found. Try "Heart", "RMG", or "Homogenizer".</span>
+            </div>
+          `;
+        } else {
+          dropdown.innerHTML = matches.map((item, index) => `
+            <div class="suggestion-item" data-match-idx="${index}">
+              <span class="suggestion-title">${item.title}</span>
+              <span class="suggestion-badge">${item.category}</span>
+            </div>
+          `).join("");
+
+          dropdown.querySelectorAll(".suggestion-item[data-match-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+              const idx = Number(el.dataset.matchIdx);
+              matches[idx].action();
+              dropdown.classList.remove("active");
+              input.value = "";
+            });
+          });
+        }
+
+        dropdown.classList.add("active");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(`#${inputId}`) && !e.target.closest(`#${dropdownId}`)) {
+          dropdown.classList.remove("active");
+        }
+      });
+    }
+
+    function triggerHeroSearch() {
+      const query = document.getElementById("heroSearchInput").value.trim().toLowerCase();
+      if (!query) return;
+      const firstMatch = SEARCH_INDEX.find(item =>
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query)
+      );
+      if (firstMatch) {
+        firstMatch.action();
+        document.getElementById("heroSearchDropdown").classList.remove("active");
+      }
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      document.getElementById("contactSuccessMsg").style.display = "block";
+      e.target.reset();
+    }
+
+    // Initialize App on Load
+    initHumanBodyGrid();
+    bindSearchInput("headerSearchInput", "headerSearchDropdown");
+    bindSearchInput("heroSearchInput", "heroSearchDropdown");
+  </script>
+</body>
+</html>
